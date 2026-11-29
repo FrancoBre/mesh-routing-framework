@@ -20,11 +20,15 @@ public class FileUtils {
    * @return the path to the results folder as a String
    */
   public static String getOrGenerateNextResultsFolder() {
+    return getOrGenerateNextResultsFolder(Paths.get(System.getProperty("user.dir"), "results"));
+  }
+
+  public static String getOrGenerateNextResultsFolder(Path resultsDir) {
     if (RESULTS_FILE_NAME != null) {
       return RESULTS_FILE_NAME;
     }
     try {
-      RESULTS_FILE_NAME = generateNextResultsFolder();
+      RESULTS_FILE_NAME = generateNextResultsFolder(resultsDir);
       return RESULTS_FILE_NAME;
     } catch (Exception ex) {
       log.error("Error generating results folder", ex);
@@ -32,8 +36,7 @@ public class FileUtils {
     }
   }
 
-  private static String generateNextResultsFolder() throws IOException {
-    Path resultsDir = Paths.get(System.getProperty("user.dir"), "results");
+  private static String generateNextResultsFolder(Path resultsDir) throws IOException {
     Files.createDirectories(resultsDir);
 
     int maxNumber = 0;
@@ -54,6 +57,6 @@ public class FileUtils {
     String folderName = String.valueOf(maxNumber + 1);
     Path newFolder = resultsDir.resolve(folderName);
     Files.createDirectories(newFolder);
-    return newFolder.toString();
+    return folderName;
   }
 }

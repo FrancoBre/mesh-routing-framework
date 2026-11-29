@@ -125,7 +125,7 @@ public final class ObserverHubFactory {
     String name =
         Optional.ofNullable(simCfg.general().experimentName())
             .filter(s -> !s.isBlank())
-            .orElseGet(FileUtils::getOrGenerateNextResultsFolder);
+            .orElseGet(() -> FileUtils.getOrGenerateNextResultsFolder(Paths.get(base)));
 
     return Paths.get(base).resolve(name);
   }

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.extern.slf4j.Slf4j;
+import org.ungs.cli.SimulationConfigLoaderFactory;
 import org.ungs.core.engine.SimulationRuntimeContext;
 import org.ungs.core.observability.api.SimulationObserver;
 
@@ -24,12 +25,8 @@ public record ConfigDumpOutputObserver(Path outDir) implements SimulationObserve
 
       Files.writeString(configFile, ctx.getConfig().toString());
 
-      try (var in = getClass().getClassLoader().getResourceAsStream("application.properties")) {
-        if (in != null) {
-          Files.write(rawPropertiesFile, in.readAllBytes());
-        } else {
-          log.warn("Resource 'application.properties' not found in classpath.");
-        }
+      try (var in = SimulationConfigLoaderFactory.openEffectiveProperties()) {
+        Files.write(rawPropertiesFile, in.readAllBytes());
       }
     } catch (IOException e) {
       log.error("Failed to dump configuration or copy application.properties", e);

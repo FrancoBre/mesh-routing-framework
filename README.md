@@ -5,6 +5,83 @@ A simulation framework for comparing network routing algorithms (Q-Routing, Dijk
 ![Java](https://img.shields.io/badge/java-21-orange.svg)
 ![Maven](https://img.shields.io/badge/maven-3.x-blue.svg)
 
+## Quick Start with Docker
+
+Docker is the recommended way to run the simulator. Java, Maven, and all project dependencies are installed inside the image; the host only needs:
+
+- Git.
+- Docker Engine or Docker Desktop.
+- Docker Compose v2 (the `docker compose` command).
+
+Clone the repository and run the short example experiment:
+
+```bash
+git clone https://github.com/FrancoBre/mesh-routing-framework.git
+cd mesh-routing-framework
+docker compose run --build --rm simulator
+```
+
+The first run downloads the explicitly versioned Java 21 and Maven images, downloads the Maven dependencies, builds the application, runs `docker/application.properties`, and removes the stopped container. Later runs reuse Docker's build cache. No ports or background services are created.
+
+The example produces metrics, comparison charts, route heatmaps, and configuration dumps in:
+
+```text
+simulation-output/docker-smoke-test/
+```
+
+The container runs without a desktop and forces Java's headless mode. DejaVu fonts and Fontconfig are installed in the runtime image so XChart and the other image renderers can produce PNG files.
+
+### Configure a Docker experiment
+
+Edit [`docker/application.properties`](docker/application.properties) and run the same Compose command again. The file is mounted read-only at runtime, so changing simulation parameters does **not** rebuild the image. It uses the same Java properties format and the same parameter names as `src/main/resources/application.properties`.
+
+To select another properties file, set `CONFIG_FILE` for that invocation. For example, this reruns the archived low-load random-pairs thesis configuration without changing the committed historical results:
+
+```bash
+CONFIG_FILE=./results/1-random-pairs/low-load/common/application.properties \
+  docker compose run --build --rm simulator
+```
+
+Archived configurations that leave `output-folder` blank write under `simulation-output/results/`, preserving their existing experiment names and directory structure. The committed `results/` tree is mounted nowhere and is never modified.
+
+Configuration precedence is predictable:
+
+1. The path supplied with the JVM property `-Dsimulation.config=...`.
+2. The path supplied with the `SIMULATION_CONFIG` environment variable (Compose sets this to the mounted file).
+3. The bundled `src/main/resources/application.properties` defaults when no external path is selected.
+
+Properties in an external file override bundled values; omitted properties retain their existing OWNER defaults and classpath values. An explicitly selected missing or unreadable file terminates the program with a descriptive error.
+
+### Outputs, rebuilding, and tests
+
+All Docker-generated files, including `simulation.log`, remain on the host in `simulation-output/` after `--rm` removes the container. To rebuild and run after editing Java source, use:
+
+```bash
+docker compose run --build --rm simulator
+```
+
+To force a completely fresh rebuild:
+
+```bash
+docker compose build --no-cache simulator
+docker compose run --rm simulator
+```
+
+Run the Maven test suite in the Docker build's dedicated test stage:
+
+```bash
+docker build --target test --tag mesh-routing-framework:test .
+```
+
+### Docker troubleshooting
+
+- **`docker: command not found`** — install Docker Engine/Desktop and the Compose v2 plugin, then verify `docker compose version`.
+- **Cannot connect to the Docker daemon** — start Docker Desktop or the Docker service and ensure the current user may access it.
+- **Configuration bind-source error** — check that `CONFIG_FILE` is a path to an existing regular file, relative to the repository root or absolute.
+- **Permission denied under `simulation-output/`** — the default container user is UID/GID 1000. On a host with different IDs, run `SIMULATOR_UID=$(id -u) SIMULATOR_GID=$(id -g) docker compose run --build --rm simulator`.
+- **Old image after a source change** — retain `--build`, or use the no-cache rebuild commands above.
+- **Out-of-memory during a large experiment** — set `max-active-packets` in the chosen properties file and increase Docker's memory allocation if necessary.
+
 ## Overview
 
 This framework enables experimentation with adaptive routing algorithms in mesh networks. It implements a tick-based discrete event simulation that models packet queuing, transmission delays, and network congestion.
@@ -24,14 +101,14 @@ The architecture is modular and extensible: new routing algorithms, metrics, top
 - Extensible metrics and visualization system
 - Tick-based simulation (no threads) for deterministic, reproducible experiments
 
-## Quick Start
+## Native Quick Start
 
 **Prerequisites:** Java 21+, Maven 3.x
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/meshroutingframework.git
-cd meshroutingframework
+git clone https://github.com/FrancoBre/mesh-routing-framework.git
+cd mesh-routing-framework
 
 # Build
 mvn clean package

@@ -1,7 +1,6 @@
 package org.ungs.cli;
 
 import lombok.extern.slf4j.Slf4j;
-import org.aeonbits.owner.ConfigFactory;
 import org.ungs.core.config.SimulationConfigContext;
 import org.ungs.core.engine.SimulationEngine;
 import org.ungs.core.topology.factory.TopologyFactory;
@@ -22,7 +21,7 @@ public class Main {
             \u001B[36m
             """);
 
-    var loader = ConfigFactory.create(SimulationConfigLoader.class);
+    var loader = SimulationConfigLoaderFactory.load();
     var configCtx = SimulationConfigContext.fromLoader(loader);
 
     var network = TopologyFactory.createNetwork(configCtx.general().topology());

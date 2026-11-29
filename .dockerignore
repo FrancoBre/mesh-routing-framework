@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+target
+results
+simulation-output
+simulation.log
+*.iml
+*.log
+*.md
+assets
+Makefile
+compose.yaml

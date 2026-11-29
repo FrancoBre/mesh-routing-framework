@@ -1,0 +1,19 @@
+services:
+  simulator:
+    image: mesh-routing-framework:local
+    build:
+      context: .
+      target: runtime
+    environment:
+      SIMULATION_CONFIG: /config/application.properties
+    user: "${SIMULATOR_UID:-1000}:${SIMULATOR_GID:-1000}"
+    volumes:
+      - type: bind
+        source: ${CONFIG_FILE:-./docker/application.properties}
+        target: /config/application.properties
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./simulation-output
+        target: /output

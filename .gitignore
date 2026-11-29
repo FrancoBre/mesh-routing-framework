@@ -39,3 +39,6 @@ build/
 .DS_Store
 
 /results
+/simulation-output/*
+!/simulation-output/.gitkeep
+/simulation.log
